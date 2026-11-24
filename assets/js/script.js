@@ -924,6 +924,8 @@ class UIController {
     });
   }
 
+  // NavBar's own click listener is registered first, so on phones the menu
+  // has closed and restarted Lenis by the time scrollTo runs here.
   initNavLinks() {
     document.querySelectorAll(".nav-links a").forEach((link) => {
       link.addEventListener("click", (e) => {
@@ -936,6 +938,102 @@ class UIController {
         }
       });
     });
+  }
+}
+
+// The menu bar: its solid ground once the page scrolls, its measured height
+// for section jumps, and the phone menu. Needs no CDN script, and is built
+// before everything else, so the menu works even if GSAP or Lenis never load.
+class NavBar {
+  constructor() {
+    this.nav = document.getElementById("main-nav");
+    this.toggle = this.nav && this.nav.querySelector(".nav-toggle");
+    this.panel = document.getElementById("nav-links");
+    if (!this.nav || !this.toggle || !this.panel) return;
+
+    this.root = document.documentElement;
+    this.open = false;
+
+    // Lenis drives the real window scroll, so one native listener covers both
+    // the Lenis and the plain-scrolling case.
+    const syncSolid = () => {
+      this.nav.classList.toggle("nav--solid", window.scrollY > 10);
+    };
+    window.addEventListener("scroll", syncSolid, { passive: true });
+    syncSolid();
+
+    this.toggle.addEventListener("click", () =>
+      this.open ? this.close(true) : this.show(),
+    );
+    this.panel.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => this.close(false));
+    });
+    document.addEventListener("keydown", (e) => this.onKey(e));
+
+    const phone = window.matchMedia("(max-width: 768px)");
+    window.addEventListener(
+      "resize",
+      () => {
+        if (!phone.matches) this.close(false);
+        this.measure();
+      },
+      { passive: true },
+    );
+
+    // Last, so the links are only tucked away once the button can open them.
+    this.root.classList.add("js");
+    this.measure();
+  }
+
+  measure() {
+    this.root.style.setProperty("--nav-h", this.nav.offsetHeight + "px");
+  }
+
+  setOpen(open) {
+    this.open = open;
+    this.nav.classList.toggle("nav--open", open);
+    this.toggle.setAttribute("aria-expanded", String(open));
+    this.toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    this.root.style.overflow = open ? "hidden" : "";
+    // Lets a short screen scroll the panel itself while Lenis is stopped.
+    this.panel.toggleAttribute("data-lenis-prevent", open);
+    const lenis = window.app && window.app.scroll && window.app.scroll.lenis;
+    if (!lenis) return;
+    if (open) lenis.stop();
+    else lenis.start();
+  }
+
+  show() {
+    this.setOpen(true);
+    const first = this.panel.querySelector("a");
+    if (first) first.focus();
+  }
+
+  close(returnFocus) {
+    if (!this.open) return;
+    this.setOpen(false);
+    if (returnFocus) this.toggle.focus();
+  }
+
+  onKey(e) {
+    if (!this.open) return;
+    if (e.key === "Escape") {
+      this.close(true);
+      return;
+    }
+    if (e.key !== "Tab") return;
+
+    // Button and links form one loop.
+    const stops = [this.toggle, ...this.panel.querySelectorAll("a")];
+    const at = stops.indexOf(document.activeElement);
+    const last = stops.length - 1;
+    if (at === -1 || (!e.shiftKey && at === last)) {
+      e.preventDefault();
+      stops[0].focus();
+    } else if (e.shiftKey && at === 0) {
+      e.preventDefault();
+      stops[last].focus();
+    }
   }
 }
 
@@ -994,6 +1092,7 @@ class App {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  new NavBar();
   const app = new App();
   app.init();
 });

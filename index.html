@@ -88,7 +88,7 @@
       integrity="sha384-iiCtod6ZId6zT42Bar9EFXNKZh8X4VliWYWFOuY3/t1AxCvLejXExXcbluoc57CJ"
       crossorigin="anonymous"
     ></script>
-    <link rel="stylesheet" href="./assets/css/style.css?v=2026-11-13-3" />
+    <link rel="stylesheet" href="./assets/css/style.css?v=2026-11-25-1" />
 
     <noscript>
       <style>
@@ -143,7 +143,17 @@
     <div id="top-progress-line"></div>
     <nav id="main-nav">
       <div class="nav-logo">A<span class="nl">V</span></div>
-      <ul class="nav-links">
+      <!-- Phones only, and only once script.js has run: see NavBar there. -->
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-links"
+        aria-label="Open menu"
+      >
+        <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
         <li><a href="#hero">Home</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Work</a></li>
@@ -870,11 +880,11 @@
     <footer id="footer">
       <div class="footer-jp" aria-hidden="true">終了</div>
       <div class="footer-copy">
-        © 2026 Aashman Singh Verma · Thanks for scrolling this far
-        <span class="footer-smile" aria-hidden="true">:)</span>
+        © 2026 Aashman Singh Verma · Thanks for scrolling this
+        <span class="footer-end">far <span class="footer-smile" aria-hidden="true">:)</span></span>
       </div>
     </footer>
 
-    <script defer src="./assets/js/script.js?v=2026-11-13-3"></script>
+    <script defer src="./assets/js/script.js?v=2026-11-25-1"></script>
   </body>
 </html>
